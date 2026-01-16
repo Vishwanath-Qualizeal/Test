@@ -1,0 +1,19 @@
+version: '3'
+
+services:
+  people:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - UNIT_TEST=${FLAG_UNIT_TEST}
+        - SEALIGHTS_ON=${SEALIGHTS_ON}
+        - SL_LABID=${SL_LABID}
+        - SL_useSlMapping=${SL_USESLMAPPING}
+    environment:
+      - NODE_OPTIONS=${NODE_OPTIONS}
+    image: '${BUILD_IMAGE}'
+    ports:
+      - '3000:8080'
+    env_file:
+      - .env

@@ -1,0 +1,173 @@
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: people
+  namespace: ${NAMESPACE}
+  labels:
+    tags.datadoghq.com/env: "${DOCKER_TARGETS}"
+    tags.datadoghq.com/service: "${PROJECT_NAME}-${APP_NAME}"
+    tags.datadoghq.com/version: "${APP_VERSION}"
+spec:
+  revisionHistoryLimit: 3
+  selector:
+    matchLabels:
+      app: people
+  template:
+    metadata:
+      labels:
+        app: people
+        tags.datadoghq.com/env: "${DOCKER_TARGETS}"
+        tags.datadoghq.com/service: "${PROJECT_NAME}-${APP_NAME}"
+        tags.datadoghq.com/version: "${APP_VERSION}"
+      name: people
+    spec:
+      imagePullSecrets:
+      - name: ${REGSECRET}
+      volumes:
+        - name: secrets-vol
+          secret:
+            secretName: people-secrets
+        - name: wwwroot
+          emptyDir: {}
+        - name: nyc-vol
+          emptyDir: {}
+      containers:
+      - name: people
+        image: ${BUILD_IMAGE}
+        imagePullPolicy: Always
+        ports:
+        - containerPort: 8080
+          protocol: TCP
+          name: service-port
+        volumeMounts:
+          - name: secrets-vol
+            mountPath: /var/app/secrets
+            readOnly: true
+          - name: wwwroot
+            mountPath: /var/app/wwwroot
+          - name: nyc-vol
+            mountPath: /var/app/.nyc_output
+          - name: nyc-vol
+            mountPath: /var/app/temp-wrt
+        securityContext:
+          seccompProfile:
+            type: RuntimeDefault
+          readOnlyRootFilesystem: true
+          runAsNonRoot: true
+          runAsUser: 10000
+          allowPrivilegeEscalation: false
+          privileged: false
+        env:
+        - name: PORT
+          value: "8080"
+        - name: STATIC_CONTENT_DIR
+          value: /var/app/wwwroot
+        - name: SEALIGHTS_ON
+          value: "${SEALIGHTS_ON}"
+        - name: SL_LABID
+          value: "${SL_LABID}"
+        - name: NODE_OPTIONS
+          value: "${SL_NODE_OPTIONS}"
+        - name: CHARTS_RELEASE_VERSION
+          value: "${CHARTS_RELEASE_VERSION}"
+        - name: ENABLE_SWAGGER
+          value: "true"
+        - name: WEB_DISCOVERY_URL
+          value: "${WEB_DISCOVERY_URL}"
+        - name: ENABLE_HEALTHCHECK_LOG
+          value: "${ENABLE_HEALTHCHECK_LOG}"
+        - name: ENV_NAME
+          value: "${DOCKER_TARGETS}"
+        - name: LOG_LEVEL
+          value: "${LOG_LEVEL}"
+        - name: DB_CONNECTION_STRING
+          value: "${DB_CONNECTION_STRING}"
+        - name: DB_LOCAL_PORT
+          value: "${DB_LOCAL_PORT}"
+        - name: DB_DOCKER_PORT
+          value: "${DB_DOCKER_PORT}"
+        - name: DB_NAME
+          value: "${DB_NAME}"
+        - name: DD_AGENT_HOST
+          valueFrom:
+            fieldRef:
+              fieldPath: status.hostIP
+        - name: DD_SERVICE
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.labels['tags.datadoghq.com/service']
+        - name: DD_ENV
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.labels['tags.datadoghq.com/env']
+        - name: DD_VERSION
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.labels['tags.datadoghq.com/version']
+        - name: DD_LOGS_INJECTION
+          value: "true"
+        readinessProbe:
+          httpGet:
+            path: /readyz
+            port: 8080
+          # will depend on the docker entrypoint
+          initialDelaySeconds: 10
+          # how frequently you want to check
+          periodSeconds: 10
+          # how much latency you want to allow - should be less that periodSeconds
+          timeoutSeconds: 5
+          # After trying N times, pod gets marked as unready
+          failureThreshold: 2
+        livenessProbe:
+          httpGet:
+            path: /healthz
+            port: 8080
+          # will depend on the docker entrypoint
+          initialDelaySeconds: 10
+          # how frequently you want to check
+          periodSeconds: 10
+          # how much latency you want to allow - should be less that periodSeconds
+          timeoutSeconds: 5
+          # After trying N times, pod gets marked as unready
+          failureThreshold: 2
+        resources:
+          # limits:
+          #   cpu: 100m
+          #   memory: 512Mi
+          requests:
+            cpu: 50m
+            memory: 256Mi
+      # Tolerations added for NGC CaaS infra. No impact on scheduling in QS infra
+      tolerations:
+      - effect: NoSchedule
+        key: data-tier
+        operator: Equal
+        value: data
+---
+apiVersion: autoscaling/v2
+kind: HorizontalPodAutoscaler
+metadata:
+  name: people
+  namespace: ${NAMESPACE}
+spec:
+  scaleTargetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: people
+  minReplicas: ${MIN_REPLICAS}
+  maxReplicas: ${MAX_REPLICAS}
+  metrics:
+  - type: Resource
+    resource:
+      name: cpu
+      target:
+        type: Utilization
+        averageUtilization: 80
+  - type: Resource
+    resource:
+      name: memory
+      target:
+        type: Utilization
+        averageUtilization: 80
+---

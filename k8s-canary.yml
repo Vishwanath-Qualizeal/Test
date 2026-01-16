@@ -1,0 +1,102 @@
+apiVersion: flagger.app/v1beta1--
+kind: Canary
+metadata:
+  name: people
+  namespace: ${NAMESPACE}
+spec:
+  revertOnDeletion: true
+  provider: kubernetes
+  # deployment reference
+  targetRef:
+    apiVersion: apps/v1
+    kind: Deployment
+    name: people
+  # HPA reference for controlling zero scale down of canary
+  autoscalerRef:
+    apiVersion: autoscaling/v2
+    kind: HorizontalPodAutoscaler
+    name: people
+  # the maximum time in seconds for the canary deployment
+  # to make progress before it is rollback (default 600s)
+  progressDeadlineSeconds: 180
+  service:
+    # ClusterIP port number
+    port: 80
+    # container port number or name
+    targetPort: 8080
+  skipAnalysis: false
+  analysis:
+    # schedule interval (default 60s)
+    interval: 3m
+    # max number of failed metric checks before rollback
+    threshold: 3
+    # number of checks to run before rollback
+    iterations: 5
+    metrics:
+    - name: pod-status-check
+      templateRef:
+        name: pod-status-check
+        namespace: flagger-system
+      # max failure of pods 0
+      thresholdRange:
+        max: 0
+      interval: 3m
+    - name: pod-ready-check
+      templateRef:
+        name: pod-status-check
+        namespace: flagger-system
+      # max non-ready pods 0
+      thresholdRange:
+        max: 0
+      interval: 3m
+    # testing (optional)
+    webhooks:
+      - name: confirm-rollout-record
+        type: confirm-rollout
+        url: http://ngc-pwcflagger-qs-flagger-webhook.flagger-system/flagger
+        timeout: 5s
+        metadata:
+          hook: confirm-rollout
+      - name: pre-rollout-record
+        type: pre-rollout
+        url: http://ngc-pwcflagger-qs-flagger-webhook.flagger-system/flagger
+        timeout: 5s
+        metadata:
+          hook: pre-rollout
+      - name: acceptance-test
+        type: pre-rollout
+        url: http://loadtester.flagger-system/
+        timeout: 30s
+        metadata:
+          type: bash
+          cmd: "curl -s -o /dev/null -w '%{http_code}' http://people-canary.${NAMESPACE}/healthz | grep '200'"
+      - name: confirm-traffic-increase-record
+        type: confirm-traffic-increase
+        url: http://ngc-pwcflagger-qs-flagger-webhook.flagger-system/flagger
+        timeout: 5s
+        metadata:
+          hook: confirm-traffic-increase
+      - name: confirm-promotion-record
+        type: confirm-promotion
+        url: http://ngc-pwcflagger-qs-flagger-webhook.flagger-system/flagger
+        timeout: 5s
+        metadata:
+          hook: confirm-promotion
+      # - name: load-test
+      #   type: rollout
+      #   url: http://loadtester.flagger-system/
+      #   timeout: 5s
+      #   metadata:
+      #     cmd: "hey -z 1m -q 10 -c 2 http://people-canary.${NAMESPACE}/healthcheck"
+      - name: post-rollout-record
+        type: post-rollout
+        url: http://ngc-pwcflagger-qs-flagger-webhook.flagger-system/flagger
+        timeout: 5s
+        metadata:
+          hook: post-rollout
+      - name: rollback-record
+        type: rollback
+        url: http://ngc-pwcflagger-qs-flagger-webhook.flagger-system/flagger
+        timeout: 5s
+        metadata:
+          hook: rollback

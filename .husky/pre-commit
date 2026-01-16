@@ -1,0 +1,5 @@
+#!/bin/sh
+. "node_modules/husky/husky.sh"
+
+npm test
+npm run lint

@@ -1,0 +1,110 @@
+{
+  "name": "people",
+  "version": "1.0.0",
+  "description": "",
+  "template": "qs-template-microservice-node@4.16.0",
+  "componentId": "a423eca6-a0bd-4b59-9014-75eafdcfc947",
+  "author": "",
+  "private": true,
+  "license": "UNLICENSED",
+  "scripts": {
+    "sl-bsid": "./node_modules/.bin/slnodejs config --tokenfile sltoken.txt --appname \"people\" --b1ranch \"your_branch_name\" --build \"sample-bsid\"",
+    "sl-scan": "./node_modules/.bin/slnodejs scan --tokenfile sltoken.txt --buildsessionidfile buildSessionId --workspacepath \"./src\" --scm none --es6Modules",
+    "sl-report:start": "./node_modules/.bin/slnodejs start --tokenfile sltoken.txt --buildsessionidfile buildSessionId --labid Your_Sealights_Labid --teststage \"Unit Tests\" ",
+    "sl-report:xml": "./node_modules/.bin/slnodejs uploadReports --tokenfile sltoken.txt --buildsessionidfile buildSessionId --labid Your_Sealights_Labid --reportFile \"junit.xml\"",
+    "sl-report:json": "./node_modules/.bin/slnodejs nycReport --tokenfile sltoken.txt --buildsessionidfile buildSessionId --labid Your_Sealights_Labid --report \"cobertura-coverage.xml\"",
+    "sl-report:stop": "./node_modules/.bin/slnodejs end --tokenfile sltoken.txt --buildsessionidfile buildSessionId --labid Your_Sealights_Labid",
+    "sl-report-all": "npm run sl-report:start && npm run sl-report:xml && npm run sl-report:json && npm run sl-report:stop",
+    "init": "qs-desktop-creds -o npm -c npm",
+    "prebuild": "rimraf dist",
+    "build": "nest build",
+    "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
+    "start": "nest start",
+    "start:debug": "nest start --debug --watch",
+    "start:prod": "node dist/main",
+    "start:container": "docker-compose -f docker-compose.container.yml up",
+    "lint": "eslint \"{src,apps,libs,test}/**/*.ts\"",
+    "lint:fix": "eslint \"{src,apps,libs,test}/**/*.ts\" --fix",
+    "test": "jest",
+    "test-sonar": "jest --coverage --coverageReporters=cobertura",
+    "test:watch": "jest --watch",
+    "test:debug": "node --inspect-brk -r tsconfig-paths/register -r ts-node/register node_modules/.bin/jest --runInBand",
+    "test:e2e": "jest --config ./test/jest-e2e.json",
+    "prepare": "husky install"
+  },
+  "dependencies": {
+    "@nestjs/common": "^10.3.3",
+    "@nestjs/config": "^3.2.0",
+    "@nestjs/serve-static": "4.0.0",
+    "@nestjs/core": "^10.3.3",
+    "@nestjs/platform-express": "^10.3.3",
+    "@nestjs/swagger": "^7.3.0",
+    "@nestjs/terminus": "^10.2.3",
+    "@rco/logger-api": "^1.0.1",
+    "helmet": "^7.1.0",
+    "morgan": "^1.10.0",
+    "reflect-metadata": "^0.2.1",
+    "rxjs": "^7.8.1",
+    "class-transformer": "^0.5.1",
+    "class-validator": "^0.14.0",
+    "@nestjs/mongoose": "^10.0.4",
+    "mongoose": "8.8.2",
+    "swagger-ui-express": "^5.0.0"
+  },
+  "devDependencies": {
+    "@nestjs/cli": "^10.3.2",
+    "@nestjs/schematics": "^10.1.1",
+    "@nestjs/testing": "^10.3.4",
+    "@quicksuite/desktop-creds": "0.1.0",
+    "@types/express": "^4.17.21",
+    "@types/jest": "29.5.12",
+    "@types/morgan": "^1.9.9",
+    "@types/node": "^18.19.24",
+    "@types/supertest": "^2.0.16",
+    "@typescript-eslint/eslint-plugin": "~5.62.0",
+    "@typescript-eslint/parser": "~5.62.0",
+    "ajv": "^8.12.0",
+    "eslint": "^8.57.0",
+    "eslint-config-prettier": "^8.10.0",
+    "eslint-plugin-prettier": "^4.2.1",
+    "husky": "^8.0.3",
+    "jest": "29.7.0",
+    "jest-junit": "^15.0.0",
+    "jest-sonar": "^0.2.16",
+    "prettier": "^2.8.8",
+    "rimraf": "^4.4.1",
+    "slnodejs": "6.1.991",
+    "source-map-support": "^0.5.21",
+    "supertest": "^6.3.4",
+    "ts-jest": "29.1.2",
+    "ts-loader": "^9.5.1",
+    "ts-node": "^10.9.2",
+    "tsconfig-paths": "4.2.0",
+    "typescript": "~5.5.2"
+  },
+  "jest": {
+    "moduleFileExtensions": [
+      "js",
+      "json",
+      "ts"
+    ],
+    "rootDir": "src",
+    "testRegex": ".*\\.spec\\.ts$",
+    "transform": {
+      "^.+\\.(t|j)s$": "ts-jest"
+    },
+    "collectCoverageFrom": [
+      "**/*.{!(module),}.(t|j)s"
+    ],
+    "coverageDirectory": "../",
+    "coverageReporters": [
+      "cobertura"
+    ],
+    "testEnvironment": "node",
+    "reporters": [
+      "default",
+      "jest-sonar",
+      "jest-junit"
+    ]
+  }
+}

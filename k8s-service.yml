@@ -1,0 +1,17 @@
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: people
+  name: people
+  namespace: ${NAMESPACE}
+spec:
+  ports:
+  - name: people
+    port: 80
+    targetPort: service-port
+    protocol: TCP
+  selector:
+    app: people
+---

@@ -1,0 +1,30 @@
+version: '3.9'
+
+services:
+  people:
+    build:
+      context: .
+      dockerfile: Dockerfile
+      args:
+        - UNIT_TEST=yes
+        - SL_LABID=Sealights_LabId_ReplaceMe
+        - SEALIGHTS_ON=yes
+        - SL_useSlMapping=true
+    image: 'sealights_tests-people:latest'
+    container_name: sealights_tests-people
+    ports:
+      - '3000:8080'
+    environment:
+      - DB_CONNECTION_STRING=mongodb://mongo
+      - NODE_OPTIONS=${SL_NODE_OPTIONS}
+      - DB_NAME=people_db
+      - ENABLE_SWAGGER=true
+      - PORT=8080
+    depends_on:
+      - mongo
+#Note: Uncomment the lines below if running this docker-compose independent of the application's docker-compose file
+  # mongo:
+  #   image: mongo
+  #   container_name: mongo
+  #   ports:
+  #     - "27018:27017"

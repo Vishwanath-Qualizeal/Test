@@ -1,0 +1,20 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+      {
+        "name": "Debug",
+        "type": "node",
+        "request": "launch",
+        "runtimeExecutable": "node",
+        "runtimeArgs": ["--nolazy", "-r", "ts-node/register/transpile-only"],
+        "args": [
+          "${workspaceRoot}/src/main.ts",
+        ],
+        "cwd": "${workspaceRoot}",
+        "console": "integratedTerminal",
+        "skipFiles": ["<node_internals>/**", "node_modules/**"],
+        "env": {
+        }
+      }
+    ]
+  }

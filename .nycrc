@@ -1,0 +1,5 @@
+{
+    "report-dir": "/var/app/temp-wrt/coverage",
+    "cache-dir": "/var/app/temp-wrt/.cache/nyc",
+    "temp-directory": "/var/app/temp-wrt/.nyc_output"
+}

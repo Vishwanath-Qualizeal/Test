@@ -1,0 +1,14 @@
+Jenkinsfile
+azure-pipelines.yml
+build
+output
+node_modules
+package-lock.json
+npm-debug.log
+Dockerfile*
+docker-compose*
+k8s-*
+.dockerignore
+README.md
+LICENSE
+.vscode
